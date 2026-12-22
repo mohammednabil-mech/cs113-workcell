@@ -1,0 +1,123 @@
+# CS-113 workcell: ten tasks for the 5-DOF arm
+
+The CS-113 arm on a table, with one bin, six objects, a stacking pad and a barrier, in Gazebo Harmonic and RViz2
+(ROS 2 Jazzy). Ten tasks, one command each, and every task checks its own result. The same workcell is included as
+SOLIDWORKS and STEP files.
+
+![The workcell in Gazebo](pictures/gazebo.png)
+
+**The arm itself is not our design.** It comes from
+[roboticarm-cs113](https://github.com/shahataullah0314-web/roboticarm-cs113) by Ataullah Shah and the CS-113 team. This
+repository adds the workcell around it: table, bin, barrier, objects, the ten tasks and their CAD. See [Credits](#credits).
+
+## Set up once (Ubuntu 24.04 or WSL, with ROS 2 Jazzy)
+
+```bash
+git clone https://github.com/mohammednabil-mech/cs113-workcell.git ~/cs113-workcell
+bash ~/cs113-workcell/setup.sh
+```
+
+This installs missing ROS packages, builds the workspace inside the cloned folder and adds the command `cell`. If you
+already have a `cell` command from an earlier copy, the new one replaces it in new terminals.
+
+## Run
+
+```bash
+cell sim        # terminal 1: Gazebo and RViz2
+cell all        # terminal 2: all ten tasks, then a summary
+```
+
+| # | Command | What it shows | How it is checked |
+|---|---|---|---|
+| 1 | `cell home` | every joint and the gripper move | asked angle against measured angle, limit 1.2 deg |
+| 2 | `cell pick [OBJECT]` | one object into the bin | finger gap, lift, and position in the bin |
+| 3 | `cell clear` | all six objects into the one bin | all six are inside |
+| 4 | `cell sort` | boxes on one side of the bin's divider, round parts on the other, largest first | every part on its own side |
+| 5 | `cell stack` | tower of three cubes, 10.5 cm high | height, upright, at most 12 mm off centre |
+| 6 | `cell point X Y [OBJECT]` | pick from the point you type | as task 2 |
+| 7 | `cell find [OBJECT]` | find an object at its live position and angle | as task 2 |
+| 8 | `cell line` | the tool follows a straight 30 cm line | distance from the line, limit 4 mm |
+| 9 | `cell avoid [OBJECT]` | go over a barrier that blocks the direct way | planned gap, and Gazebo's contact sensor on the barrier |
+| 10 | `cell report [OBJECT]` | torque, grip force and friction during a pick | table, CSV file and plot |
+
+The numbers work too: `cell 5` is `cell stack`. A task that misses its check prints `FAILED` with the reason.
+Results of tasks 10 and `all` are saved in `~/cs113_workcell_results`.
+
+Also: `cell reset` (objects back to the start), `cell where` (live positions), `cell rest` (arm up),
+`cell dynamics` (live torque and contact table), `cell rviz`, `cell help`.
+
+Objects: `cube_red` 40 mm, `cube_orange` 35 mm, `cube_yellow` 30 mm, `cylinder_blue` 36 x 40 mm,
+`cylinder_purple` 28 x 44 mm, `ball_green` 36 mm. Short names work: `cell pick ball`.
+
+**Points** are in metres from the arm's centre on the table: x forward, y left. The arm reaches 0.24 to 0.31 m with the
+gripper pointing down. For task 7 you can drag an object in Gazebo first (Translate tool); if you don't, the task moves it.
+
+## Results
+
+All ten tasks passed in one `cell all` run on a Windows PC with WSL (about 27 minutes). The files are in `results/`.
+
+| # | Task | Result |
+|---|---|---|
+| 1 | home | 5 joints and the gripper answer, largest error 0.01 deg |
+| 2 | pick | red cube in the bin |
+| 3 | clear | 6 of 6 objects in the bin |
+| 4 | sort | 3 boxes and 3 round parts on their own sides |
+| 5 | stack | tower 10.5 cm high, at most 1.0 mm off centre |
+| 6 | point | red cube from (0.2, -0.18) into the bin |
+| 7 | find | red cube found at (0.241, -0.167) and put into the bin |
+| 8 | line | 30 cm straight line, never more than 0.8 mm off |
+| 9 | avoid | 21 mm above the barrier, no contact |
+| 10 | report | highest motor load 46 % (shoulder), after filtering |
+
+![Torque and grip during task 10](results/task10_dynamics.png)
+
+The 46 % leaves out single-sample jumps when the gripper closes and opens (5-sample median). The raw data in
+`results/task10_dynamics.csv` still has them, and there they come close to the limits of the shoulder, waist and wrist
+roll motors. They are visible as spikes in the plot.
+
+## How the arm does it
+
+- The gripper always points straight down while it works. The joint angles come from an exact formula, so
+  every pose of a path is checked against reach and joint limits before the arm moves.
+- Objects are held by finger friction only. Nothing is glued to the gripper.
+- Positions of the objects come live from Gazebo. There is no camera.
+- For the barrier, the program covers the arm with spheres, finds that the direct way collides, and raises the path until
+  the gap is at least 15 mm.
+
+## CAD (folder `cad`)
+
+![The workcell in SOLIDWORKS](pictures/solidworks_assembly.png)
+
+- `solidworks/`: native SOLIDWORKS 2023 files. Open `CS113_Workcell_Assembly.SLDASM` for the whole workcell. The
+  `CS113_Cell_*` parts were made for this workcell, the other parts are the arm. SOLIDWORKS may warn about a missing
+  `MG996R_ECL.SLDPRT` inside the servo part: that is harmless.
+- `step/`: STEP files of the table, bin, barrier and objects, and `CS113_Workcell_Assembly.step` with the arm.
+- `Build SolidWorks files.bat`: builds the workcell parts and the assembly again. Double-click it in Windows. It needs
+  SOLIDWORKS, nothing else.
+
+All sizes come from `ros2_ws/src/cs113_workcell/config/workcell.yaml`, so CAD and simulation match. After a change, run
+`python3 ros2_ws/src/cs113_workcell/scripts/make_world.py`, and `python3 cad/make_cad.py FOLDER_OF_ARM_STEP_FILES` for new
+CAD files (needs `pip install cadquery`; the arm's STEP files are in the original project).
+
+## Limits
+
+- This is a simulation. The arm has not been built, and object masses and friction (1.2) are assumed values.
+- "In Gazebo" torque in task 10 leaves out most of the acceleration part, so the calculated value is shown beside it.
+
+## If something goes wrong
+
+- *"The workcell is not running"*: wait until the arm stands in Gazebo, and check that the play button is on.
+- Leftover processes after a crash: close both terminals, run `wsl --shutdown` in Windows, and start again.
+
+## Credits
+
+- **Arm design, arm CAD and the arm's ROS 2 description** (`ros2_ws/src/cs113_arm_description`): "CS-113 Robotic Arm by
+  Ataullah Shah" and the CS-113 team (UET Peshawar), from
+  [roboticarm-cs113](https://github.com/shahataullah0314-web/roboticarm-cs113). Code is under BSD 3-Clause (`LICENSE`), CAD
+  and documents under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (`LICENSE-CC-BY-4.0.md`).
+- **Changes to the original:** one line was added to the arm's ros2_control file so that Gazebo reports torque. The arm
+  was also placed in a new assembly with the workcell.
+- **MG996R servo model, label images and brand names** belong to others and are not covered by those licences. See
+  `THIRD_PARTY_NOTICES.md` before you share this repository.
+- **AI assistance:** the workcell code, its CAD scripts and this documentation were made with the help of an AI
+  assistant (Claude).

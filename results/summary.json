@@ -1,0 +1,62 @@
+[
+  {
+    "task": 1,
+    "name": "home",
+    "ok": true,
+    "result": "5 joints and the gripper answer, largest error 0.01 deg"
+  },
+  {
+    "task": 2,
+    "name": "pick",
+    "ok": true,
+    "result": "cube_red is in the bin"
+  },
+  {
+    "task": 3,
+    "name": "clear",
+    "ok": true,
+    "result": "6 of 6 objects are in the bin"
+  },
+  {
+    "task": 4,
+    "name": "sort",
+    "ok": true,
+    "result": "3 boxes and 3 round parts are on their own sides of the bin"
+  },
+  {
+    "task": 5,
+    "name": "stack",
+    "ok": true,
+    "result": "tower of 3 cubes stands 10.5 cm high, at most 1.0 mm off centre"
+  },
+  {
+    "task": 6,
+    "name": "point",
+    "ok": true,
+    "result": "cube_red went from (0.2, -0.18) into the bin"
+  },
+  {
+    "task": 7,
+    "name": "find",
+    "ok": true,
+    "result": "cube_red was found at (0.241, -0.167), turned 1 deg, and is in the bin"
+  },
+  {
+    "task": 8,
+    "name": "line",
+    "ok": true,
+    "result": "30 cm straight line, never more than 0.8 mm off"
+  },
+  {
+    "task": 9,
+    "name": "avoid",
+    "ok": true,
+    "result": "cube_red went over the barrier with 21 mm to spare and no contact"
+  },
+  {
+    "task": 10,
+    "name": "report",
+    "ok": true,
+    "result": "highest motor load 46 % (shoulder_joint), grip safety x264"
+  }
+]

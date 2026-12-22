@@ -1,0 +1,9 @@
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.bat text eol=crlf
+*.SLDPRT binary
+*.SLDASM binary
+*.step -text
+*.stl binary
+*.dae -text
