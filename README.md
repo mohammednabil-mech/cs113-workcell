@@ -60,6 +60,9 @@ Also: `cell reset` (objects back to the start), `cell where` (live positions), `
 Objects: `cube_red` 40 mm, `cube_orange` 35 mm, `cube_yellow` 30 mm, `cylinder_blue` 36 x 40 mm,
 `cylinder_purple` 28 x 44 mm, `ball_green` 36 mm. Short names work: `cell pick ball`.
 
+**Camera (optional):** start with `cell sim camera` instead of `cell sim`, then `cell find camera`. See
+[The camera](#the-camera).
+
 **Points** are in metres from the arm's centre on the table: x forward, y left. The arm reaches 0.24 to 0.31 m with the
 gripper pointing down. For task 7 you can drag an object in Gazebo first (Translate tool); if you don't, the task moves it.
 
@@ -91,9 +94,30 @@ roll motors. They are visible as spikes in the plot.
 - The gripper always points straight down while it works. The joint angles come from an exact formula, so
   every pose of a path is checked against reach and joint limits before the arm moves.
 - Objects are held by finger friction only. Nothing is glued to the gripper.
-- Positions of the objects come live from Gazebo. There is no camera.
+- In the ten tasks, the positions of the objects come live from Gazebo. The optional camera is separate, see below.
 - For the barrier, the program covers the arm with spheres, finds that the direct way collides, and raises the path until
   the gap is at least 15 mm.
+
+## The camera
+
+```bash
+cell sim camera        # terminal 1: the same workcell, with a camera on a stand above the table
+cell find camera       # terminal 2: find all six objects by looking, then compare with Gazebo
+cell find camera 20    # the same for 20 random layouts
+```
+
+![What the camera sees](pictures/camera.png)
+
+- The simulated camera hangs 1 m above the table and gives a colour picture and a depth picture (960 x 800 pixels). Each
+  depth value has a random error of 2 mm (standard deviation).
+- The program tells the objects apart by colour, turns their pixels into points on the table with the depth, and measures
+  centre, height, shape and angle. It knows the colours of the objects and where the camera, bin and barrier are. It gets
+  no object positions from Gazebo: those are only used afterwards, to measure the error.
+- A check fails above 3 mm or 3 degrees. The open gripper has 4 mm of room on each side of the largest cube.
+- Result of 20 random layouts: 120 of 120 objects found, 0.2 mm error on average and 0.7 mm at most
+  (`results/camera_accuracy.csv`). A real camera would do worse: here its position is known exactly, the lens has no
+  distortion and the light never changes.
+- This is the first step: the arm does not pick with the camera's positions yet.
 
 ## CAD (folder `cad`)
 
@@ -117,6 +141,7 @@ CAD files (needs `pip install cadquery`; the arm's STEP files are in the origina
 
 ## If something goes wrong
 
+- *"No picture from the camera"*: start the workcell with `cell sim camera`, not `cell sim`.
 - *"The workcell is not running"*: wait until the arm stands in Gazebo, and check that the play button is on.
 - Leftover processes after a crash: close both terminals, run `wsl --shutdown` in Windows, and start again.
 

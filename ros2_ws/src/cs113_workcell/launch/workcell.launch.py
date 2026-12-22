@@ -2,6 +2,7 @@
 
     ros2 launch cs113_workcell workcell.launch.py
     ros2 launch cs113_workcell workcell.launch.py gui:=false rviz:=false     # no windows
+    ros2 launch cs113_workcell workcell.launch.py camera:=true               # with the overhead camera
 """
 import os
 import shlex
@@ -21,7 +22,9 @@ from launch_ros.parameter_descriptions import ParameterValue
 def generate_launch_description():
     arm = get_package_share_directory("cs113_arm_description")
     cell = get_package_share_directory("cs113_workcell")
-    world = os.path.join(cell, "worlds", "workcell.sdf")
+    camera = LaunchConfiguration("camera")
+    world = PythonExpression(["'", os.path.join(cell, "worlds", "workcell"), "' + ('_camera.sdf' if '", camera,
+                              "'.lower() in ('true', '1') else '.sdf')"])
     with open(os.path.join(cell, "config", "workcell.yaml"), encoding="utf-8") as f:
         config = yaml.safe_load(f)
 
@@ -34,7 +37,7 @@ def generate_launch_description():
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(get_package_share_directory("ros_gz_sim"), "launch", "gz_sim.launch.py")),
-        launch_arguments={"gz_args": [gz_flags, "'" + world + "'"], "on_exit_shutdown": "true"}.items())
+        launch_arguments={"gz_args": [gz_flags, "'", world, "'"], "on_exit_shutdown": "true"}.items())
 
     state_publisher = Node(package="robot_state_publisher", executable="robot_state_publisher", output="log",
                            parameters=[{"robot_description": robot_description, "use_sim_time": True}])
@@ -50,6 +53,10 @@ def generate_launch_description():
         topics += [f"/model/{name}/odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry",
                    f"/contacts/{name}@ros_gz_interfaces/msg/Contacts[gz.msgs.Contacts"]
     bridge = Node(package="ros_gz_bridge", executable="parameter_bridge", arguments=topics, output="log")
+
+    camera_bridge = Node(package="ros_gz_bridge", executable="parameter_bridge", name="camera_bridge", output="log",
+                         condition=IfCondition(camera),
+                         parameters=[{"config_file": os.path.join(cell, "config", "camera_bridge.yaml")}])
 
     controllers = Node(package="controller_manager", executable="spawner", output="screen",
                        arguments=["joint_state_broadcaster", "arm_controller", "gripper_controller",
@@ -67,7 +74,8 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("gui", default_value="true", description="Open the Gazebo window"),
         DeclareLaunchArgument("rviz", default_value="true", description="Open RViz2"),
+        DeclareLaunchArgument("camera", default_value="false", description="Add the overhead camera"),
         SetEnvironmentVariable("GZ_IP", "127.0.0.1"),           # WSL: without it the robot may never spawn
-        gazebo, bridge, state_publisher, spawn, scene, dynamics, rviz,
+        gazebo, bridge, camera_bridge, state_publisher, spawn, scene, dynamics, rviz,
         RegisterEventHandler(OnProcessExit(target_action=spawn, on_exit=[controllers])),
     ])

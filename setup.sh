@@ -12,7 +12,7 @@ source /opt/ros/jazzy/setup.bash
 
 missing=()
 for package in ros-jazzy-ros-gz ros-jazzy-gz-ros2-control ros-jazzy-ros2-control ros-jazzy-ros2-controllers \
-               ros-jazzy-xacro ros-jazzy-rviz2 python3-colcon-common-extensions python3-numpy python3-yaml python3-matplotlib; do
+               ros-jazzy-xacro ros-jazzy-rviz2 python3-colcon-common-extensions python3-numpy python3-yaml python3-matplotlib python3-opencv; do
     dpkg -s "$package" >/dev/null 2>&1 || missing+=("$package")
 done
 if (( ${#missing[@]} )); then
