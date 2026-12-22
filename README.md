@@ -7,8 +7,19 @@ SOLIDWORKS and STEP files.
 ![The workcell in Gazebo](pictures/gazebo.png)
 
 **The arm itself is not our design.** It comes from
-[roboticarm-cs113](https://github.com/shahataullah0314-web/roboticarm-cs113) by Ataullah Shah and the CS-113 team. This
-repository adds the workcell around it: table, bin, barrier, objects, the ten tasks and their CAD. See [Credits](#credits).
+[roboticarm-cs113](https://github.com/shahataullah0314-web/roboticarm-cs113) by Ataullah Shah and the CS-113 team. **Mohammed
+Nabil** added the workcell around it, listed under [What was added](#what-was-added).
+
+## What was added
+
+| Part | Author | Where |
+|---|---|---|
+| Arm design, arm CAD, the arm's ROS 2 description | Ataullah Shah and the CS-113 team | `ros2_ws/src/cs113_arm_description`, arm parts in `cad/solidworks` |
+| Workcell in Gazebo and RViz2: table, two-part bin, barrier, stacking pad, six objects | Mohammed Nabil | `ros2_ws/src/cs113_workcell` |
+| Ten tasks that check their own results, and the `cell` command | Mohammed Nabil | `ros2_ws/src/cs113_workcell/scripts`, `cell.sh`, `setup.sh` |
+| Live torque, contact and friction readings | Mohammed Nabil | `ros2_ws/src/cs113_workcell/scripts/cell_dynamics.py` |
+| SOLIDWORKS and STEP files of the workcell, and the scripts that build them | Mohammed Nabil | `cad/`: the `CS113_Cell_*` parts and `CS113_Workcell_Assembly` |
+| Test run and its results | Mohammed Nabil | `results/` |
 
 ## Set up once (Ubuntu 24.04 or WSL, with ROS 2 Jazzy)
 
@@ -115,6 +126,8 @@ CAD files (needs `pip install cadquery`; the arm's STEP files are in the origina
   Ataullah Shah" and the CS-113 team (UET Peshawar), from
   [roboticarm-cs113](https://github.com/shahataullah0314-web/roboticarm-cs113). Code is under BSD 3-Clause (`LICENSE`), CAD
   and documents under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (`LICENSE-CC-BY-4.0.md`).
+- **Workcell, ten tasks and added CAD:** © 2026 Mohammed Nabil, under the same licences: code BSD 3-Clause, CAD and
+  documents CC BY 4.0.
 - **Changes to the original:** one line was added to the arm's ros2_control file so that Gazebo reports torque. The arm
   was also placed in a new assembly with the workcell.
 - **MG996R servo model, label images and brand names** belong to others and are not covered by those licences. See

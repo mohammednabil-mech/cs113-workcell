@@ -1,6 +1,7 @@
 # Creative Commons Attribution 4.0 International (CC BY 4.0)
 
-Copyright (c) 2026 Ataullah Shah
+Copyright (c) 2026 Ataullah Shah (arm design, arm CAD and its documents)
+Copyright (c) 2026 Mohammed Nabil (workcell CAD, pictures and documents)
 
 Unless a file states otherwise, the following content of this repository is licensed under the
 Creative Commons Attribution 4.0 International License:
@@ -11,7 +12,7 @@ Creative Commons Attribution 4.0 International License:
 - images, renders, screenshots and drawings (`media/`, `docs/` images).
 
 You are free to share and adapt this material for any purpose, including commercially, as long as you give
-appropriate credit ("CS-113 Robotic Arm by Ataullah Shah"), provide a link to the license and indicate if changes
+appropriate credit ("CS-113 Robotic Arm by Ataullah Shah", and "CS-113 workcell by Mohammed Nabil" for the workcell), provide a link to the license and indicate if changes
 were made.
 
 Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
