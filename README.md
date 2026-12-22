@@ -6,7 +6,7 @@ SOLIDWORKS and STEP files.
 
 ![The workcell in Gazebo](pictures/gazebo.png)
 
-**The arm itself is not our design.** It comes from
+**The arm itself is not my design.** It comes from
 [roboticarm-cs113](https://github.com/shahataullah0314-web/roboticarm-cs113) by Ataullah Shah and the CS-113 team. **Mohammed
 Nabil** added the workcell around it, listed under [What was added](#what-was-added).
 
@@ -132,5 +132,4 @@ CAD files (needs `pip install cadquery`; the arm's STEP files are in the origina
   was also placed in a new assembly with the workcell.
 - **MG996R servo model, label images and brand names** belong to others and are not covered by those licences. See
   `THIRD_PARTY_NOTICES.md` before you share this repository.
-- **AI assistance:** the workcell code, its CAD scripts and this documentation were made with the help of an AI
-  assistant (Claude).
+
