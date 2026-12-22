@@ -60,7 +60,8 @@ Also: `cell reset` (objects back to the start), `cell where` (live positions), `
 Objects: `cube_red` 40 mm, `cube_orange` 35 mm, `cube_yellow` 30 mm, `cylinder_blue` 36 x 40 mm,
 `cylinder_purple` 28 x 44 mm, `ball_green` 36 mm. Short names work: `cell pick ball`.
 
-**Camera (optional):** start with `cell sim camera` instead of `cell sim`, then `cell find camera`. See
+**Camera (optional):** start with `cell sim camera` instead of `cell sim`, then `cell find camera`,
+`cell pick camera` or `cell sort camera`. See
 [The camera](#the-camera).
 
 **Points** are in metres from the arm's centre on the table: x forward, y left. The arm reaches 0.24 to 0.31 m with the
@@ -104,6 +105,8 @@ roll motors. They are visible as spikes in the plot.
 cell sim camera        # terminal 1: the same workcell, with a camera on a stand above the table
 cell find camera       # terminal 2: find all six objects by looking, then compare with Gazebo
 cell find camera 20    # the same for 20 random layouts
+cell pick camera       # pick an object where the camera sees it (or: cell pick camera ball)
+cell sort camera       # boxes on one side of the bin, round parts on the other, by the shape that the camera sees
 ```
 
 ![What the camera sees](pictures/camera.png)
@@ -114,10 +117,19 @@ cell find camera 20    # the same for 20 random layouts
   centre, height, shape and angle. It knows the colours of the objects and where the camera, bin and barrier are. It gets
   no object positions from Gazebo: those are only used afterwards, to measure the error.
 - A check fails above 3 mm or 3 degrees. The open gripper has 4 mm of room on each side of the largest cube.
-- Result of 20 random layouts: 120 of 120 objects found, 0.2 mm error on average and 0.7 mm at most
+- Result of 20 random layouts: 120 of 120 objects found, 0.2 mm error on average and 0.5 mm at most
   (`results/camera_accuracy.csv`). A real camera would do worse: here its position is known exactly, the lens has no
   distortion and the light never changes.
-- This is the first step: the arm does not pick with the camera's positions yet.
+- In `pick camera` and `sort camera`, the arm goes to the positions from the picture. It stands up out of the view, looks,
+  picks, and after every object it looks again. While it holds an object, it knows from the finger gap that the object is
+  still there. It uses the sizes in `workcell.yaml` to grip.
+- Tested without a window: 4 of 4 full sorts from random layouts, and each of the six objects picked once or more from a
+  random place. With a camera position that is wrong on purpose by 3 cm, the arm misses the object, as it should.
+- Gazebo's positions are used only to set the scene (the objects are moved to random places) and to check the end result.
+- The pictures are saved in `~/cs113_workcell_results`: `camera_find.png`, `camera_pick.png`, `camera_sort_before.png` and
+  `camera_sort_after.png`.
+
+![The sorted bin, seen by the camera](pictures/camera_sort.png)
 
 ## CAD (folder `cad`)
 

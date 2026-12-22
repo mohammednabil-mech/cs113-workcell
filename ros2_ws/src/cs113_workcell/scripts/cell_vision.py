@@ -19,6 +19,7 @@ HUE_TOLERANCE = 9                        # OpenCV hue units (1 unit = 2 degrees)
 MIN_SATURATION = 0.25                    # leaves out grey metal and white plastic
 BIN_BRIGHTNESS = 0.70                    # inside the bin: leaves out its own dull blue
 MIN_PIXELS = 150
+BALL_BEND = 14.0                         # 1/m, half of what a ball of 36 mm has
 SHAPES = {"box": "box", "cylinder": "cylinder", "sphere": "ball"}
 
 
@@ -54,10 +55,14 @@ def measure(p):
     """Shape, centre, top height, width and angle from the points of one object."""
     high = p[p[:, 2] > np.percentile(p[:, 2], 95) - 0.004]
     from_middle = np.linalg.norm(p[:, :2] - np.median(high[:, :2], axis=0), axis=1)
-    top = float(np.median(p[from_middle < 0.004, 2]))
-    if top - np.median(p[(from_middle > 0.008) & (from_middle < 0.011), 2]) > 0.0012:       # round on top: a ball
+    cap = from_middle < 0.012
+    # height = highest - bend * distance^2. A flat top has bend 0, a ball of radius R has 1 / 2R. Uses the whole top, so
+    # that the noise of single pixels averages out.
+    slope = np.polyfit(from_middle[cap] ** 2, p[cap, 2], 1)[0]
+    if -slope > BALL_BEND:
         centre, radius = fit_ball(p)
         return {"shape": "sphere", "x": centre[0], "y": centre[1], "top": centre[2] + radius, "width": 2 * radius, "yaw": 0.0}
+    top = float(np.median(p[cap, 2]))
     face = p[p[:, 2] > top - 0.003]
     (x, y), (a, b), _ = rect = cv2.minAreaRect((1000 * face[:, :2]).astype(np.float32))     # millimetres
     corners = cv2.boxPoints(rect)

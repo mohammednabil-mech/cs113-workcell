@@ -23,6 +23,8 @@ CS-113 workcell: arm on a table, one bin, six objects, ten tasks
 
   cell sim camera           terminal 1, instead of "cell sim": the same workcell with a camera above the table
   cell find camera [N]      find all objects with the camera and compare with Gazebo (N: that many random layouts)
+  cell pick camera [OBJECT] pick an object where the camera sees it
+  cell sort camera          sort all objects by the shape that the camera sees
 
   cell reset                all objects back to their start positions
   cell where                live position of every object
@@ -57,7 +59,9 @@ export FASTDDS_BUILTIN_TRANSPORTS=${FASTDDS_BUILTIN_TRANSPORTS:-SHM}
 scripts=$workspace/install/cs113_workcell/lib/cs113_workcell
 case "$command ${1:-}" in
     "sim camera")               shift; set -- camera:=true "$@" ;;
-    "find camera"|"7 camera")   shift; exec python3 "$scripts/cell_camera.py" "$@" ;;
+    "find camera"|"7 camera")   shift; exec python3 "$scripts/cell_camera.py" find "$@" ;;
+    "pick camera"|"2 camera")   shift; exec python3 "$scripts/cell_camera.py" pick "$@" ;;
+    "sort camera"|"4 camera")   shift; exec python3 "$scripts/cell_camera.py" sort "$@" ;;
 esac
 
 case "$command" in
