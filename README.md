@@ -148,6 +148,9 @@ cell sort camera       # boxes on one side of the bin, round parts on the other,
 - `step/`: STEP files of the table, bin, barrier and objects, and `CS113_Workcell_Assembly.step` with the arm.
 - `Build SolidWorks files.bat`: builds the workcell parts and the assembly again. Double-click it in Windows. It needs
   SOLIDWORKS, nothing else.
+- `CS113_Workcell_Camera_Assembly` (in `step/`): the same workcell with the overhead camera and its stand, as a separate
+  file. `Build SolidWorks camera files.bat` builds the SOLIDWORKS version of it. It uses the other parts as they are and
+  does not change the workcell assembly.
 
 All sizes come from `ros2_ws/src/cs113_workcell/config/workcell.yaml`, so CAD and simulation match. After a change, run
 `python3 ros2_ws/src/cs113_workcell/scripts/make_world.py`, and `python3 cad/make_cad.py FOLDER_OF_ARM_STEP_FILES` for new
