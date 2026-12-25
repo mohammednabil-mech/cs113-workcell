@@ -30,16 +30,17 @@ LIMIT, ANGLE_LIMIT = 0.003, 3.0          # the open fingers leave 4 mm on each s
 class Eye(Cell):
     def __init__(self):
         super().__init__()
-        self.pictures, self.clock = {}, []
-        self.create_subscription(Clock, "/clock", lambda m: self.clock.append(m.clock.sec + 1e-9 * m.clock.nanosec), 1)
+        self.pictures = {}
         for key, kind in (("image", Image), ("depth_image", Image), ("camera_info", CameraInfo)):
             self.create_subscription(kind, f"/camera/{key}", lambda m, k=key: self.pictures.__setitem__(k, m), 2)
 
     def picture(self):
         """A colour and a depth picture taken at the same moment, after this call."""
-        self.clock.clear()
-        self.spin_until(lambda: len(self.clock) > 2, 20)
-        start = self.clock[-1] + 0.2 if self.clock else 0.0      # messages still under way could show the table as it was
+        clock = []                                       # only listened to for a moment: it comes at every physics step
+        sub = self.create_subscription(Clock, "/clock", lambda m: clock.append(m.clock.sec + 1e-9 * m.clock.nanosec), 1)
+        self.spin_until(lambda: len(clock) > 2, 20)
+        self.destroy_subscription(sub)
+        start = clock[-1] + 0.2 if clock else 0.0        # messages still under way could show the table as it was
 
         def ready():
             p = self.pictures

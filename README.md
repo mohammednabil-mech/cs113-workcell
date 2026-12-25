@@ -71,7 +71,8 @@ gripper pointing down. For task 7 you can drag an object in Gazebo first (Transl
 
 All ten tasks passed in one `cell all` run on a Windows PC with WSL (about 27 minutes). The files are in `results/`.
 That run was made before the free moves were made faster. In a test without a window, all ten also passed at the new speed,
-and putting six objects into the bin took 88 s instead of 109 s of simulated time.
+and putting six objects into the bin took 88 s instead of 109 s of simulated time. All ten passed once more after the
+simulation was made lighter (2 ms physics steps).
 
 | # | Task | Result |
 |---|---|---|
@@ -98,6 +99,8 @@ roll motors. They are visible as spikes in the plot.
   every pose of a path is checked against reach and joint limits before the arm moves.
 - Free moves use at most 86 % of the motors' speed limits. Going down to grip or to release is slower. To change the pace,
   edit `MAX_SPEED`, `MAX_TOOL_SPEED` and `SLOW` in `cell_lib.py`.
+- The physics runs in steps of 2 ms (`max_step_size` in `make_world.py`). Gazebo's physics and its window are separate
+  programs, and the windows have a lower priority, so drawing slows the physics down less.
 - Objects are held by finger friction only. Nothing is glued to the gripper.
 - In the ten tasks, the positions of the objects come live from Gazebo. The optional camera is separate, see below.
 - For the barrier, the program covers the arm with spheres, finds that the direct way collides, and raises the path until
@@ -157,6 +160,10 @@ CAD files (needs `pip install cadquery`; the arm's STEP files are in the origina
 
 ## If something goes wrong
 
+- *Slow, or the real-time factor in Gazebo is low*: close one of the two windows, or start without RViz2:
+  `cell sim rviz:=false`. In WSL, `glxinfo -B` (package `mesa-utils`) shows if the pictures are drawn by the processor
+  (`llvmpipe`). You can try the graphics card with `GALLIUM_DRIVER=d3d12 cell sim`. If the Gazebo window stays black or
+  closes, start it without that setting again. This setting has not been tested with this project.
 - *"No picture from the camera"*: start the workcell with `cell sim camera`, not `cell sim`.
 - *"The workcell is not running"*: wait until the arm stands in Gazebo, and check that the play button is on.
 - Leftover processes after a crash: close both terminals, run `wsl --shutdown` in Windows, and start again.
