@@ -70,6 +70,8 @@ gripper pointing down. For task 7 you can drag an object in Gazebo first (Transl
 ## Results
 
 All ten tasks passed in one `cell all` run on a Windows PC with WSL (about 27 minutes). The files are in `results/`.
+That run was made before the free moves were made faster. In a test without a window, all ten also passed at the new speed,
+and putting six objects into the bin took 88 s instead of 109 s of simulated time.
 
 | # | Task | Result |
 |---|---|---|
@@ -94,6 +96,8 @@ roll motors. They are visible as spikes in the plot.
 
 - The gripper always points straight down while it works. The joint angles come from an exact formula, so
   every pose of a path is checked against reach and joint limits before the arm moves.
+- Free moves use at most 86 % of the motors' speed limits. Going down to grip or to release is slower. To change the pace,
+  edit `MAX_SPEED`, `MAX_TOOL_SPEED` and `SLOW` in `cell_lib.py`.
 - Objects are held by finger friction only. Nothing is glued to the gripper.
 - In the ten tasks, the positions of the objects come live from Gazebo. The optional camera is separate, see below.
 - For the barrier, the program covers the arm with spheres, finds that the direct way collides, and raises the path until
