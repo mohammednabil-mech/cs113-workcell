@@ -30,8 +30,9 @@ ARM = ["waist_joint", "shoulder_joint", "elbow_joint", "wrist_pitch_joint", "wri
 FINGERS = ["left_finger_joint", "right_finger_joint"]
 SHOULDER_Z, UPPER, FORE, TOOL = 0.24, 0.1907, 0.1404, 0.100
 LIMITS = np.radians([[-180, 180], [-30, 110], [-10, 90], [-90, 90], [-180, 180]])
-MAX_SPEED = np.array([1.8, 1.0, 1.0, 2.0, 3.0])  # rad/s used by the tasks; at most 61 % of the motor limits
-MAX_TOOL_SPEED = 0.30                           # m/s
+MAX_SPEED = np.array([3.0, 1.4, 1.4, 3.5, 5.0])  # rad/s used by the tasks; at most 86 % of the motor limits
+MAX_TOOL_SPEED = 0.50                           # m/s, free moves
+SLOW = 0.45                                     # share of these speeds near an object: going down to grip or to release
 OPEN, SQUEEZE = 0.024, 0.003                    # per finger: open position, how far past the surface to close
 
 

@@ -1,4 +1,5 @@
 # Compiles BuildSolidWorks.cs with the SOLIDWORKS API files of this PC and runs it. Nothing gets installed.
+param([string]$Data = 'solidworks_data.txt', [string]$Assembly = 'CS113_Workcell_Assembly')
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $exe = (Get-ItemProperty 'Registry::HKEY_CLASSES_ROOT\SldWorks.Application\CLSID').'(default)'
@@ -10,5 +11,5 @@ foreach ($dll in $api) {
     [void][Reflection.Assembly]::LoadFrom($dll)
 }
 Add-Type -Path (Join-Path $here 'BuildSolidWorks.cs') -ReferencedAssemblies $api
-[BuildSolidWorks]::Run((Join-Path $here 'solidworks_data.txt'), (Join-Path $here 'solidworks'))
+[BuildSolidWorks]::Run((Join-Path $here $Data), (Join-Path $here 'solidworks'), $Assembly)
 Write-Host "`nDone. The files are in $here\solidworks"
