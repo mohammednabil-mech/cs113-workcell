@@ -60,19 +60,12 @@ Also: `cell reset` (objects back to the start), `cell where` (live positions), `
 Objects: `cube_red` 40 mm, `cube_orange` 35 mm, `cube_yellow` 30 mm, `cylinder_blue` 36 x 40 mm,
 `cylinder_purple` 28 x 44 mm, `ball_green` 36 mm. Short names work: `cell pick ball`.
 
-**Camera (optional):** start with `cell sim camera` instead of `cell sim`, then `cell find camera`,
-`cell pick camera` or `cell sort camera`. See
-[The camera](#the-camera).
-
 **Points** are in metres from the arm's centre on the table: x forward, y left. The arm reaches 0.24 to 0.31 m with the
 gripper pointing down. For task 7 you can drag an object in Gazebo first (Translate tool); if you don't, the task moves it.
 
 ## Results
 
 All ten tasks passed in one `cell all` run on a Windows PC with WSL (about 27 minutes). The files are in `results/`.
-That run was made before the free moves were made faster. In a test without a window, all ten also passed at the new speed,
-and putting six objects into the bin took 88 s instead of 109 s of simulated time. All ten passed once more after the
-simulation was made lighter (2 ms physics steps).
 
 | # | Task | Result |
 |---|---|---|
@@ -97,46 +90,10 @@ roll motors. They are visible as spikes in the plot.
 
 - The gripper always points straight down while it works. The joint angles come from an exact formula, so
   every pose of a path is checked against reach and joint limits before the arm moves.
-- Free moves use at most 86 % of the motors' speed limits. Going down to grip or to release is slower. To change the pace,
-  edit `MAX_SPEED`, `MAX_TOOL_SPEED` and `SLOW` in `cell_lib.py`.
-- The physics runs in steps of 2 ms (`max_step_size` in `make_world.py`). Gazebo's physics and its window are separate
-  programs, and the windows have a lower priority, so drawing slows the physics down less.
 - Objects are held by finger friction only. Nothing is glued to the gripper.
-- In the ten tasks, the positions of the objects come live from Gazebo. The optional camera is separate, see below.
+- Positions of the objects come live from Gazebo. There is no camera.
 - For the barrier, the program covers the arm with spheres, finds that the direct way collides, and raises the path until
   the gap is at least 15 mm.
-
-## The camera
-
-```bash
-cell sim camera        # terminal 1: the same workcell, with a camera on a stand above the table
-cell find camera       # terminal 2: find all six objects by looking, then compare with Gazebo
-cell find camera 20    # the same for 20 random layouts
-cell pick camera       # pick an object where the camera sees it (or: cell pick camera ball)
-cell sort camera       # boxes on one side of the bin, round parts on the other, by the shape that the camera sees
-```
-
-![What the camera sees](pictures/camera.png)
-
-- The simulated camera hangs 1 m above the table and gives a colour picture and a depth picture (960 x 800 pixels). Each
-  depth value has a random error of 2 mm (standard deviation).
-- The program tells the objects apart by colour, turns their pixels into points on the table with the depth, and measures
-  centre, height, shape and angle. It knows the colours of the objects and where the camera, bin and barrier are. It gets
-  no object positions from Gazebo: those are only used afterwards, to measure the error.
-- A check fails above 3 mm or 3 degrees. The open gripper has 4 mm of room on each side of the largest cube.
-- Result of 20 random layouts: 120 of 120 objects found, 0.2 mm error on average and 0.5 mm at most
-  (`results/camera_accuracy.csv`). A real camera would do worse: here its position is known exactly, the lens has no
-  distortion and the light never changes.
-- In `pick camera` and `sort camera`, the arm goes to the positions from the picture. It stands up out of the view, looks,
-  picks, and after every object it looks again. While it holds an object, it knows from the finger gap that the object is
-  still there. It uses the sizes in `workcell.yaml` to grip.
-- Tested without a window: 4 of 4 full sorts from random layouts, and each of the six objects picked once or more from a
-  random place. With a camera position that is wrong on purpose by 3 cm, the arm misses the object, as it should.
-- Gazebo's positions are used only to set the scene (the objects are moved to random places) and to check the end result.
-- The pictures are saved in `~/cs113_workcell_results`: `camera_find.png`, `camera_pick.png`, `camera_sort_before.png` and
-  `camera_sort_after.png`.
-
-![The sorted bin, seen by the camera](pictures/camera_sort.png)
 
 ## CAD (folder `cad`)
 
@@ -144,12 +101,10 @@ cell sort camera       # boxes on one side of the bin, round parts on the other,
 
 - `solidworks/`: native SOLIDWORKS 2023 files. The `CS113_Cell_*` parts were made for this workcell, the other parts
   are the arm.
-- `step/`: STEP files of the table, bin, barrier, objects, camera and camera stand.
-- The full assemblies are not included, because they contain a third-party servo model. `Build SolidWorks files.bat`
-  and `Build SolidWorks camera files.bat` build them with SOLIDWORKS once the arm's parts from the
+- `step/`: STEP files of the table, bin, barrier and objects.
+- The full assembly is not included, because it contains a third-party servo model. `Build SolidWorks files.bat`
+  builds it with SOLIDWORKS once the arm's parts from the
   [original project](https://github.com/shahataullah0314-web/roboticarm-cs113) are in `solidworks/`.
-
-![The workcell with the camera in SOLIDWORKS](pictures/solidworks_camera.png)
 
 All sizes come from `ros2_ws/src/cs113_workcell/config/workcell.yaml`, so CAD and simulation match. After a change, run
 `python3 ros2_ws/src/cs113_workcell/scripts/make_world.py`, and `python3 cad/make_cad.py FOLDER_OF_ARM_STEP_FILES` for new
@@ -162,11 +117,6 @@ CAD files (needs `pip install cadquery`; the arm's STEP files are in the origina
 
 ## If something goes wrong
 
-- *Slow, or the real-time factor in Gazebo is low*: close one of the two windows, or start without RViz2:
-  `cell sim rviz:=false`. In WSL, `glxinfo -B` (package `mesa-utils`) shows if the pictures are drawn by the processor
-  (`llvmpipe`). You can try the graphics card with `GALLIUM_DRIVER=d3d12 cell sim`. If the Gazebo window stays black or
-  closes, start it without that setting again. This setting has not been tested with this project.
-- *"No picture from the camera"*: start the workcell with `cell sim camera`, not `cell sim`.
 - *"The workcell is not running"*: wait until the arm stands in Gazebo, and check that the play button is on.
 - Leftover processes after a crash: close both terminals, run `wsl --shutdown` in Windows, and start again.
 

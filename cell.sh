@@ -21,11 +21,6 @@ CS-113 workcell: arm on a table, one bin, six objects, ten tasks
   10  cell report [OBJECT]  torque, grip force and friction: table, CSV file and plot
       (the numbers work too: cell 5 = cell stack)
 
-  cell sim camera           terminal 1, instead of "cell sim": the same workcell with a camera above the table
-  cell find camera [N]      find all objects with the camera and compare with Gazebo (N: that many random layouts)
-  cell pick camera [OBJECT] pick an object where the camera sees it
-  cell sort camera          sort all objects by the shape that the camera sees
-
   cell reset                all objects back to their start positions
   cell where                live position of every object
   cell rest                 arm straight up, gripper closed
@@ -56,18 +51,10 @@ export GZ_IP=127.0.0.1
 export OPENBLAS_NUM_THREADS=1            # small matrices only: extra threads just load the processor
 export FASTDDS_BUILTIN_TRANSPORTS=${FASTDDS_BUILTIN_TRANSPORTS:-SHM}
 
-scripts=$workspace/install/cs113_workcell/lib/cs113_workcell
-case "$command ${1:-}" in
-    "sim camera")               shift; set -- camera:=true "$@" ;;
-    "find camera"|"7 camera")   shift; exec python3 "$scripts/cell_camera.py" find "$@" ;;
-    "pick camera"|"2 camera")   shift; exec python3 "$scripts/cell_camera.py" pick "$@" ;;
-    "sort camera"|"4 camera")   shift; exec python3 "$scripts/cell_camera.py" sort "$@" ;;
-esac
-
 case "$command" in
     sim)      exec ros2 launch cs113_workcell workcell.launch.py "$@" ;;
     dynamics) exec ros2 topic echo --field data /dynamics/table ;;
     rviz)     QT_QPA_PLATFORM=xcb exec rviz2 -d "$workspace/install/cs113_workcell/share/cs113_workcell/rviz/workcell.rviz" \
                   --ros-args -p use_sim_time:=true ;;
-    *)        exec python3 "$scripts/cell_tasks.py" "$command" "$@" ;;
+    *)        exec python3 "$workspace/install/cs113_workcell/lib/cs113_workcell/cell_tasks.py" "$command" "$@" ;;
 esac

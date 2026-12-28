@@ -1,7 +1,5 @@
 // Builds the workcell as native SOLIDWORKS parts and one assembly with the CS-113 arm.
 // Run it with "Build SolidWorks files.bat". Sizes and positions come from solidworks_data.txt (written by make_cad.py).
-// "Build SolidWorks camera files.bat" uses solidworks_camera_data.txt: it makes the camera and its stand, and a second
-// assembly with them. That one only reads the other parts and does not touch the workcell assembly.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -14,7 +12,7 @@ public static class BuildSolidWorks
     static ISldWorks app;
     static string folder;
 
-    public static void Run(string dataFile, string outputFolder, string assemblyName)
+    public static void Run(string dataFile, string outputFolder)
     {
         folder = outputFolder;
         app = (ISldWorks)Activator.CreateInstance(Type.GetTypeFromProgID("SldWorks.Application", true));
@@ -38,7 +36,7 @@ public static class BuildSolidWorks
                     features.Add(lines[k].Split(' '));
                 Part(w, features);
             }
-            Assembly(places, assemblyName);
+            Assembly(places);
         }
         finally { app.SetUserPreferenceToggle(askValue, asked); }
     }
@@ -93,12 +91,12 @@ public static class BuildSolidWorks
         return ((ISketch)doc.SketchManager.ActiveSketch).GetConstrainedStatus() == (int)swConstrainedStatus_e.swFullyConstrained;
     }
 
-    static IFeature Extrude(IModelDoc2 doc, double height, double start)      // start: height above the sketch
+    static IFeature Extrude(IModelDoc2 doc, double height)
     {
         int blind = (int)swEndConditions_e.swEndCondBlind;
         return (IFeature)doc.FeatureManager.FeatureExtrusion3(true, false, height < 0, blind, blind, Math.Abs(height), 0,
             false, false, false, false, 0, 0, false, false, false, false, true, true, true,
-            (int)(start == 0 ? swStartConditions_e.swStartSketchPlane : swStartConditions_e.swStartOffset), start, false);
+            (int)swStartConditions_e.swStartSketchPlane, 0, false);
     }
 
     static void Part(string[] head, List<string[]> features)
@@ -116,14 +114,14 @@ public static class BuildSolidWorks
                 Sketch(doc, 1, 2 * Math.Min(sx, sy));
                 sketch.CreateCornerRectangle(x - sx, y - sy, 0, x + sx, y + sy, 0);
                 if (!Define(doc)) open++;
-                made = Extrude(doc, N(f[6]), f.Length > 7 ? N(f[7]) : 0);
+                made = Extrude(doc, N(f[6]));
             }
             else if (f[0] == "circle")
             {
                 Sketch(doc, 1, N(f[2]));
                 sketch.CreateCircleByRadius(0, 0, 0, N(f[2]) / 2);
                 if (!Define(doc)) open++;
-                made = Extrude(doc, N(f[3]), 0);
+                made = Extrude(doc, N(f[3]));
             }
             else
             {
@@ -147,12 +145,11 @@ public static class BuildSolidWorks
         Save(doc, path);
         object[] bodies = (object[])((IPartDoc)doc).GetBodies2((int)swBodyType_e.swSolidBody, false);
         IMassProperty mass = (IMassProperty)doc.Extension.CreateMassProperty();
-        double[] box = (double[])((IPartDoc)doc).GetPartBox(true);
-        Console.WriteLine("{0,-28} {1} body, {2:F2} cm3, height {3:F1} to {4:F1} mm{5}", head[1], bodies == null ? 0 : bodies.Length,
-            mass.Volume * 1e6, box[1] * 1000, box[4] * 1000, open == 0 ? "" : ", " + open + " sketch(es) not fully defined");
+        Console.WriteLine("{0,-28} {1} body, {2:F2} cm3{3}", head[1], bodies == null ? 0 : bodies.Length, mass.Volume * 1e6,
+            open == 0 ? "" : ", " + open + " sketch(es) not fully defined");
     }
 
-    static void Assembly(List<string[]> places, string name)
+    static void Assembly(List<string[]> places)
     {
         IModelDoc2 doc = New(swUserPreferenceStringValue_e.swDefaultTemplateAssembly);
         string title = doc.GetTitle();
@@ -187,7 +184,7 @@ public static class BuildSolidWorks
             assembly.FixComponent();
         }
         doc.ClearSelection2(true);
-        Save(doc, Path.Combine(folder, name + ".SLDASM"));
+        Save(doc, Path.Combine(folder, "CS113_Workcell_Assembly.SLDASM"));
         double worst = 0;                                        // every component must sit where the simulation has it
         object[] components = (object[])assembly.GetComponents(true);
         for (int i = 0; i < components.Length; i++)
@@ -203,7 +200,7 @@ public static class BuildSolidWorks
             }
             worst = Math.Max(worst, nearest);
         }
-        Console.WriteLine("{0,-28} {1} components, largest position error {2:F4} mm", name, components.Length, worst * 1000);
+        Console.WriteLine("CS113_Workcell_Assembly      {0} components, largest position error {1:F4} mm", components.Length, worst * 1000);
         foreach (string path in opened) app.CloseDoc(Path.GetFileName(path));
     }
 }

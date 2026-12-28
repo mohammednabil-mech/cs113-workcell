@@ -29,7 +29,6 @@ import xml.etree.ElementTree as ET
 import numpy as np
 import rclpy
 from rclpy.node import Node
-from rclpy.time import Time
 from rclpy.qos import DurabilityPolicy, QoSProfile
 from builtin_interfaces.msg import Duration
 from geometry_msgs.msg import Point
@@ -225,7 +224,6 @@ class DynamicsMonitor(Node):
         self.robot = None
         self.pos, self.vel, self.eff, self.acc = {}, {}, {}, {}
         self.last_t = None
-        self.now = 0.0       # simulated time, from /joint_states: /clock comes 1000 times per second and costs too much here
         self.obj_pose = {}
         self.contacts = {}   # obj -> (time, list of (other, point, normal, force, depth))
         self.max_tau = {}
@@ -236,17 +234,13 @@ class DynamicsMonitor(Node):
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.create_subscription(String, "/robot_description", self.on_urdf, latched)
         self.create_subscription(JointState, "/joint_states", self.on_js, 50)
-        # Gazebo sends the contacts at every physics step, thousands of messages per second. This node is never spun, so
-        # they are not turned into Python objects; tick() takes only the newest one of each object.
-        self.contact_reader = rclpy.create_node("dynamics_contacts")
-        self.contact_subs = {}
         for o in self.objects:
             self.create_subscription(Odometry, f"/model/{o}/odometry",
                                      lambda m, o=o: self.obj_pose.__setitem__(
                                          o, np.array([m.pose.pose.position.x, m.pose.pose.position.y,
                                                       m.pose.pose.position.z - TABLE_H])), 10)
             if Contacts is not None:
-                self.contact_subs[o] = self.contact_reader.create_subscription(Contacts, f"/contacts/{o}", lambda m: None, 1)
+                self.create_subscription(Contacts, f"/contacts/{o}", lambda m, o=o: self.on_contacts(o, m), 10)
         self.create_timer(1.0 / self.rate, self.tick)
 
     def on_urdf(self, msg):
@@ -255,7 +249,7 @@ class DynamicsMonitor(Node):
                                f"arm mass {sum(self.robot.links[j['child']].m for j in self.robot.chain):.1f} kg")
 
     def on_js(self, msg):
-        t = self.now = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+        t = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
         for i, n in enumerate(msg.name):
             v_old = self.vel.get(n)
             self.pos[n] = msg.position[i] if i < len(msg.position) else 0.0
@@ -268,15 +262,8 @@ class DynamicsMonitor(Node):
             self.vel[n] = v
         self.last_t = t
 
-    def read_contacts(self):
-        for o, sub in self.contact_subs.items():
-            with sub.handle:
-                newest = sub.handle.take_message(sub.msg_type, sub.raw)
-            if newest is not None:
-                self.on_contacts(o, newest[0])
-
     def on_contacts(self, obj, msg):
-        now = self.now
+        now = self.get_clock().now().nanoseconds * 1e-9
         lst = []
         for c in msg.contacts:
             n1, n2 = c.collision1.name, c.collision2.name
@@ -299,7 +286,7 @@ class DynamicsMonitor(Node):
         if "tool0" not in Tw:
             return None
         tcp = Tw["tool0"][:3, 3]
-        now = self.now
+        now = self.get_clock().now().nanoseconds * 1e-9
         for o in self.objects:
             p = self.obj_pose.get(o)
             if p is None or np.linalg.norm(p - tcp) > 0.045:
@@ -318,7 +305,6 @@ class DynamicsMonitor(Node):
     def tick(self):
         if self.robot is None or not all(j in self.pos for j in ARM):
             return
-        self.read_contacts()
         Tw = self.robot.fk(self.pos)
         held = self.held_object(Tw)
         payload = None
@@ -376,7 +362,7 @@ class DynamicsMonitor(Node):
                      + (f" (safety x{avail / need:.1f})" if need > 0 and avail > 0 else ""))
         else:
             L.append("holding: nothing")
-        now = self.now
+        now = self.get_clock().now().nanoseconds * 1e-9
         L.append("contacts:")
         any_c = False
         for o in self.objects:
@@ -402,7 +388,7 @@ class DynamicsMonitor(Node):
 
     def publish_markers(self, Tw, tau, meas_ok, grip):
         arr = MarkerArray()
-        stamp = Time(seconds=self.now).to_msg()
+        stamp = self.get_clock().now().to_msg()
         life = Duration(sec=0, nanosec=int(6e8))
 
         def mk(ns, i, typ):
@@ -443,7 +429,7 @@ class DynamicsMonitor(Node):
             s.scale.x = s.scale.y = s.scale.z = 0.012
             s.color = ColorRGBA(r=0.6, g=0.9, b=1.0, a=0.9)
             arr.markers.append(s)
-        now = self.now
+        now = self.get_clock().now().nanoseconds * 1e-9
         k = 0
         for o in self.objects:
             t, lst = self.contacts.get(o, (0, []))
@@ -488,7 +474,6 @@ def main():
     except (KeyboardInterrupt, rclpy.executors.ExternalShutdownException):
         pass
     finally:
-        node.contact_reader.destroy_node()
         node.destroy_node()
         rclpy.try_shutdown()
 

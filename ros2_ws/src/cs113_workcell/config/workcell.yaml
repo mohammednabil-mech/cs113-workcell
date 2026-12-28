@@ -24,15 +24,6 @@ barrier:                      # only on the arm's path during task 9
   size: [0.12, 0.03, 0.15]
   task: [0.216, 0.163, 37.0]  # x, y, degrees
   parked: [-0.22, -0.36, 0.0]
-camera:                       # looks straight down; only in the world that "cell sim camera" starts
-  position: [0.22, -0.08, 1.0]     # the lens, above the table top
-  image: [960, 800]           # pixels: the long side runs along y, the short side along x
-  fov: 53.0                   # degrees, along the long side
-  rate: 5                     # pictures per second of simulated time, only while a program asks for them
-  post: [0.22, -0.47]         # foot of the stand
-  noise: 0.002                # random depth error of every pixel (m, standard deviation), like a real depth camera
-  # colour of each object as the camera sees it: OpenCV hue, 0 to 179 (the light makes them paler than rgb below)
-  hues: {cube_red: 1, cylinder_blue: 105, cube_orange: 19, ball_green: 72, cube_yellow: 26, cylinder_purple: 140}
 reach: [0.24, 0.31]           # usable distance from the waist axis with the gripper pointing down
 friction: 1.2
 # shape, size (box: side x y z / cylinder: diameter, diameter, height / sphere: diameter x3), mass, polar home (radius, degrees)

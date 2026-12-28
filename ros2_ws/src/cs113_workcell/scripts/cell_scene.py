@@ -28,15 +28,13 @@ class Scene(Node):
         for name in OBJECTS:
             self.create_subscription(Odometry, f"/model/{name}/odometry",
                                      lambda m, n=name: self.poses.__setitem__(n, m.pose.pose), 5)
-        self.create_subscription(JointState, "/joint_states", lambda m: self.q.update(zip(m.name, m.position)), 1)
+        self.create_subscription(JointState, "/joint_states", self.on_joints, 20)
         self.create_subscription(Float64MultiArray, "/workcell/barrier",
                                  lambda m: setattr(self, "barrier", list(m.data)), latched)
         self.create_timer(0.2, self.tick)
-        self.create_timer(0.04, self.add_to_trail)
-        self.q = {}
 
-    def add_to_trail(self):
-        q = self.q
+    def on_joints(self, m):
+        q = dict(zip(m.name, m.position))
         if not all(j in q for j in ARM):
             return
         tool, _ = fk([q[j] for j in ARM])

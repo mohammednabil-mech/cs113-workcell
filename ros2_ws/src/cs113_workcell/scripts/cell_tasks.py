@@ -23,7 +23,7 @@ from std_msgs.msg import Float64MultiArray
 from trajectory_msgs.msg import JointTrajectoryPoint
 
 import cell_lib as cl
-from cell_lib import ARM, BOXES, CFG, FINGERS, OBJECTS, OPEN, ROUND, SLOW, SQUEEZE, TABLE_H, Unreachable
+from cell_lib import ARM, BOXES, CFG, FINGERS, OBJECTS, OPEN, ROUND, SQUEEZE, TABLE_H, Unreachable
 
 WORLD = "/world/cs113_workcell"
 OUT = Path.home() / "cs113_workcell_results"
@@ -142,7 +142,7 @@ class Cell(Node):
         self.send(self.arm, ARM, t[1:], pos[1:], vel[1:], label)
 
     def fingers(self, opening):
-        seconds = max(0.6, abs(self.q[FINGERS[0]] - opening) / 0.04)
+        seconds = max(0.6, abs(self.q[FINGERS[0]] - opening) / 0.025)
         self.settle()
         self.send(self.grip, FINGERS, [seconds], [[opening] * 2], [[0.0] * 2], "gripper")
         self.settle()
@@ -270,7 +270,7 @@ class Cell(Node):
         base = z - size[2] / 2
         self.swing_to(x, y, phi)
         self.fingers(OPEN)
-        self.line(x, y, base + cl.grasp_height(size), phi, SLOW)
+        self.line(x, y, base + cl.grasp_height(size), phi, 0.8)
         self.fingers(size[0] / 2 - SQUEEZE)
         gap = self.q[FINGERS[0]] + self.q[FINGERS[1]]
         if abs(gap - size[0]) > 0.004:
@@ -287,7 +287,7 @@ class Cell(Node):
         size = OBJECTS[name]["size"]
         z = base + 0.0015 + cl.grasp_height(size)
         self.swing_to(x, y, phi)
-        self.line(x, y, z, phi, SLOW)
+        self.line(x, y, z, phi, 0.7)
         self.fingers(min(OPEN, size[0] / 2 + 0.008))
         self.line(x, y, max(CARRY, z + 0.03), phi, 0.8)
 
@@ -484,7 +484,7 @@ def task_line(c, args):
     worst = 0.0
     for start, end in ((a, b), (b, a)):
         c.recorder = []
-        c.line(*end, z, math.pi / 2, SLOW)
+        c.line(*end, z, math.pi / 2, 0.7)
         rec, c.recorder = c.recorder, None
         d = (end - start) / np.linalg.norm(end - start)
         tool = np.array([cl.fk(q)[0] for _, q in rec])
