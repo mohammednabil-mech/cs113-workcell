@@ -24,12 +24,27 @@ Nabil** added the workcell around it, listed under [What was added](#what-was-ad
 ## Set up once (Ubuntu 24.04 or WSL, with ROS 2 Jazzy)
 
 ```bash
-git clone https://github.com/mohammednabil-mech/cs113-workcell.git ~/cs113-workcell
+git clone https://github.com/mohammednabil-mech/cs113-workcell.git ~/cs113-workcell   # or download the ZIP and unpack it
 bash ~/cs113-workcell/setup.sh
 ```
 
 This installs missing ROS packages, builds the workspace inside the cloned folder and adds the command `cell`. If you
 already have a `cell` command from an earlier copy, the new one replaces it in new terminals.
+
+## Run everything
+
+After the one-time setup above, in WSL or Ubuntu:
+
+```bash
+cell sim camera        # terminal 1: start the workcell with the camera, wait until the arm stands still
+cell all               # terminal 2: the ten tasks, then a summary
+cell reset             # objects back to the start
+cell find camera       # find all six objects with the camera
+cell sort camera       # sort them using only what the camera sees
+```
+
+Last run on 28 December 2026: all ten tasks passed, the camera found 6 of 6 objects (0.3 mm average error,
+0.6 mm at most) and the camera sort passed.
 
 ## Run
 
