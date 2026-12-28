@@ -66,10 +66,12 @@ ros2 run ros_gz_sim create -world cs113_world -name cs113_arm -allow_renaming=fa
 
 * Seven installed motors use four textured COLLADA visual assets. They share
   `meshes/visual/CS113_Actuator_labels.png`. Keep the image beside the meshes.
-* The two 180-degree MG996R visuals use a plain simplified servo shape.
+* The two 180-degree MG996R visuals use the visible external surfaces of the
+  SOLIDWORKS servo, including the mounting ears, spline, leads and side labels.
+  These are display geometry, not a watertight collision surface.
 * The waist PG5, both shoulder PG19 drives, elbow PG19 and the short wrist motor
-  retain the fitted project's stepper geometry. Their label images are replaced
-  with a plain colour. These are not manufacturer STEP files.
+  retain the fitted project's stepper geometry. The dark stators, silver caps
+  and nameplates match the CAD appearance. These are not manufacturer STEP files.
 * Seven additional self-colored COLLADA meshes preserve the structural paint on
   links that also carry motors. Their triangles are taken from the unchanged
   SOLIDWORKS exports. This avoids RViz2 replacing a child material with the first
@@ -120,6 +122,9 @@ error −5 instead of reporting success. The demo closes to 17 mm per finger on 
 
 ## Asset provenance
 
+* [Community MG996R geometry](https://github.com/uunaign/Electronic-component-library/blob/main/Actuators/Servos/MG996R/MG996R.stp)
+* [TowerPro product photo used for the servo label](https://towerpro.com.tw/wp-content/uploads/2014/08/MG996R-3b.jpg)
+* [STEPPERONLINE logo used with the project part numbers](https://www.omc-stepperonline.com/image/cache/catalog/logo-stepperonline-576px-576x100.png)
 
 Trademarks belong to their respective owners. Check third-party asset terms before redistribution.
 

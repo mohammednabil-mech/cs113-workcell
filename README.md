@@ -18,7 +18,7 @@ Nabil** added the workcell around it, listed under [What was added](#what-was-ad
 | Workcell in Gazebo and RViz2: table, two-part bin, barrier, stacking pad, six objects | Mohammed Nabil | `ros2_ws/src/cs113_workcell` |
 | Ten tasks that check their own results, and the `cell` command | Mohammed Nabil | `ros2_ws/src/cs113_workcell/scripts`, `cell.sh`, `setup.sh` |
 | Live torque, contact and friction readings | Mohammed Nabil | `ros2_ws/src/cs113_workcell/scripts/cell_dynamics.py` |
-| SOLIDWORKS and STEP files of the workcell, and the scripts that build them | Mohammed Nabil | `cad/`: the `CS113_Cell_*` parts |
+| SOLIDWORKS and STEP files of the workcell, and the scripts that build them | Mohammed Nabil | `cad/`: the `CS113_Cell_*` parts and `CS113_Workcell_Assembly` |
 | Test run and its results | Mohammed Nabil | `results/` |
 
 ## Set up once (Ubuntu 24.04 or WSL, with ROS 2 Jazzy)
@@ -99,12 +99,12 @@ roll motors. They are visible as spikes in the plot.
 
 ![The workcell in SOLIDWORKS](pictures/solidworks_assembly.png)
 
-- `solidworks/`: native SOLIDWORKS 2023 files. The `CS113_Cell_*` parts were made for this workcell, the other parts
-  are the arm.
-- `step/`: STEP files of the table, bin, barrier and objects.
-- The full assembly is not included, because it contains a third-party servo model. `Build SolidWorks files.bat`
-  builds it with SOLIDWORKS once the arm's parts from the
-  [original project](https://github.com/shahataullah0314-web/roboticarm-cs113) are in `solidworks/`.
+- `solidworks/`: native SOLIDWORKS 2023 files. Open `CS113_Workcell_Assembly.SLDASM` for the whole workcell. The
+  `CS113_Cell_*` parts were made for this workcell, the other parts are the arm. SOLIDWORKS may warn about a missing
+  `MG996R_ECL.SLDPRT` inside the servo part: that is harmless.
+- `step/`: STEP files of the table, bin, barrier and objects, and `CS113_Workcell_Assembly.step` with the arm.
+- `Build SolidWorks files.bat`: builds the workcell parts and the assembly again. Double-click it in Windows. It needs
+  SOLIDWORKS, nothing else.
 
 All sizes come from `ros2_ws/src/cs113_workcell/config/workcell.yaml`, so CAD and simulation match. After a change, run
 `python3 ros2_ws/src/cs113_workcell/scripts/make_world.py`, and `python3 cad/make_cad.py FOLDER_OF_ARM_STEP_FILES` for new
@@ -122,12 +122,14 @@ CAD files (needs `pip install cadquery`; the arm's STEP files are in the origina
 
 ## Credits
 
-- **Arm design, arm CAD and the arm's ROS 2 description** (`ros2_ws/src/cs113_arm_description`): the CS-113 team
-  (UET Peshawar). Source: "CS-113 Robotic Arm by Ataullah Shah",
+- **Arm design, arm CAD and the arm's ROS 2 description** (`ros2_ws/src/cs113_arm_description`): "CS-113 Robotic Arm by
+  Ataullah Shah" and the CS-113 team (UET Peshawar), from
   [roboticarm-cs113](https://github.com/shahataullah0314-web/roboticarm-cs113). Code is under BSD 3-Clause (`LICENSE`), CAD
   and documents under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (`LICENSE-CC-BY-4.0.md`).
 - **Workcell, ten tasks and added CAD:** © 2026 Mohammed Nabil, under the same licences: code BSD 3-Clause, CAD and
   documents CC BY 4.0.
-- **Changes to the original:** one line was added to the arm's ros2_control file so that Gazebo reports torque. The
-  servo is drawn as a plain simplified shape, and the motor label images were replaced with a plain colour.
-- Product names belong to their owners. See `THIRD_PARTY_NOTICES.md`.
+- **Changes to the original:** one line was added to the arm's ros2_control file so that Gazebo reports torque. The arm
+  was also placed in a new assembly with the workcell.
+- **MG996R servo model, label images and brand names** belong to others and are not covered by those licences. See
+  `THIRD_PARTY_NOTICES.md` before you share this repository.
+
